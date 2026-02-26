@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>About Us - Sports Info</title>
-    <link rel="stylesheet" href="about.css">
+    <link rel="stylesheet" type="text/css" href="mycss.css">
     <style>
         body {
             background-color: #121212;
@@ -59,6 +59,16 @@
     </style>
 </head>
 <body>
+    <nav class="nav-bar">
+        <div class="nav-div"><a href="sports.html" class="a-text">HOME</a></div>
+        <div class="nav-div"><a href="about_us.html" class="a-text">About us</a></div>
+        <div class="nav-div"><a href="contact_us.html" class="a-text">Contact</a></div>
+        <select id="theme-select">
+            <option value="" selected disabled>Theme</option>
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+        </select>
+    </nav>
     <div class="about-container">
         <h1>About Us</h1>
         <p>Welcome to <span>Sports Info</span>, your ultimate destination for exploring the world of sports. Our platform is dedicated to providing you with detailed information on a wide variety of sports, from traditional and cultural games to modern and adventurous activities.</p>
@@ -77,5 +87,6 @@
         
         <p><strong>Stay connected with us and keep exploring!</strong></p>
     </div>
+    <script src="my_js.js"></script>
 </body>
 </html>

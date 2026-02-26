@@ -2,137 +2,817 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sports Info</title>
-    <link rel="stylesheet" type="text/css" href="mycss.css">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --surface: #111111;
+            --card: #161616;
+            --border: #222222;
+            --accent: #c8f135;
+            --accent2: #39ff91;
+            --text: #f0f0f0;
+            --muted: #666;
+            --nav-h: 68px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom cursor */
+        .cursor {
+            position: fixed;
+            width: 12px; height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+            mix-blend-mode: difference;
+        }
+        .cursor-ring {
+            position: fixed;
+            width: 36px; height: 36px;
+            border: 1.5px solid var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: transform 0.15s ease, width 0.3s, height 0.3s, opacity 0.3s;
+            opacity: 0.6;
+        }
+        body:hover .cursor { opacity: 1; }
+
+        /* Noise overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0.35;
+        }
+
+        /* ── NAVBAR ── */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: var(--nav-h);
+            background: rgba(10,10,10,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            gap: 20px;
+        }
+        .nav-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            letter-spacing: 0.08em;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+        .nav-logo .ball {
+            width: 28px; height: 28px;
+            background: conic-gradient(var(--accent) 0deg 120deg, #222 120deg 240deg, var(--accent) 240deg 360deg);
+            border-radius: 50%;
+            animation: spin 3s linear infinite;
+            flex-shrink: 0;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .nav-links {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .nav-links a {
+            font-size: 0.82rem;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            transition: color 0.2s, background 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--accent);
+            background: rgba(200,241,53,0.07);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .search-wrap {
+            position: relative;
+        }
+        .search-wrap svg {
+            position: absolute;
+            left: 12px; top: 50%;
+            transform: translateY(-50%);
+            width: 15px; height: 15px;
+            stroke: var(--muted);
+            pointer-events: none;
+        }
+        .nav-search {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.85rem;
+            padding: 8px 14px 8px 36px;
+            width: 180px;
+            transition: width 0.35s ease, border-color 0.2s;
+            outline: none;
+        }
+        .nav-search:focus {
+            width: 280px;
+            border-color: var(--accent);
+        }
+        .nav-search::placeholder { color: var(--muted); }
+
+        .theme-toggle {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.82rem;
+            padding: 8px 14px;
+            cursor: pointer;
+            transition: color 0.2s, border-color 0.2s, background 0.2s;
+            letter-spacing: 0.05em;
+        }
+        .theme-toggle:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+            background: rgba(200,241,53,0.05);
+        }
+
+        /* ── HERO ── */
+        .hero {
+            position: relative;
+            min-height: 88vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 60px 40px;
+        }
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 50% 110%, rgba(200,241,53,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 80% 20%, rgba(57,255,145,0.06) 0%, transparent 60%),
+                var(--bg);
+        }
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+        }
+        .hero-content {
+            position: relative;
+            text-align: center;
+            max-width: 900px;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(200,241,53,0.1);
+            border: 1px solid rgba(200,241,53,0.25);
+            border-radius: 100px;
+            padding: 6px 16px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 32px;
+            animation: fadeUp 0.6s ease both;
+        }
+        .hero-badge span { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 1.5s ease infinite; }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+        .hero h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(5rem, 14vw, 14rem);
+            line-height: 0.9;
+            letter-spacing: 0.02em;
+            color: var(--text);
+            animation: fadeUp 0.7s 0.1s ease both;
+        }
+        .hero h1 .accent-word { color: var(--accent); }
+        .hero-sub {
+            font-size: 1.1rem;
+            color: var(--muted);
+            font-weight: 300;
+            margin-top: 24px;
+            letter-spacing: 0.02em;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+            animation: fadeUp 0.7s 0.2s ease both;
+        }
+        .hero-cta {
+            margin-top: 40px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeUp 0.7s 0.3s ease both;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #0a0a0a;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 14px 32px;
+            border-radius: 8px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(200,241,53,0.3); }
+        .btn-ghost {
+            background: transparent;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            padding: 14px 32px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            text-decoration: none;
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+        .hero-stats {
+            margin-top: 64px;
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            flex-wrap: wrap;
+            animation: fadeUp 0.7s 0.4s ease both;
+        }
+        .stat { text-align: center; }
+        .stat-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.6rem;
+            color: var(--accent);
+            letter-spacing: 0.05em;
+            line-height: 1;
+        }
+        .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; margin-top: 4px; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── SECTIONS ── */
+        main { padding: 0 40px 80px; max-width: 1400px; margin: 0 auto; }
+
+        .section { margin-top: 80px; }
+        .section-header {
+            display: flex;
+            align-items: baseline;
+            gap: 16px;
+            margin-bottom: 32px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 16px;
+        }
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.2rem;
+            letter-spacing: 0.06em;
+            color: var(--text);
+        }
+        .section-count {
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            color: var(--accent);
+            background: rgba(200,241,53,0.1);
+            border: 1px solid rgba(200,241,53,0.2);
+            padding: 3px 10px;
+            border-radius: 100px;
+        }
+
+        /* ── CARDS GRID ── */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .sport-card {
+            position: relative;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            text-decoration: none;
+            display: block;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+            opacity: 0;
+            animation: cardIn 0.5s ease forwards;
+        }
+        .sport-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(200,241,53,0.4);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(200,241,53,0.1);
+        }
+        .sport-card:nth-child(1) { animation-delay: 0.05s; }
+        .sport-card:nth-child(2) { animation-delay: 0.12s; }
+        .sport-card:nth-child(3) { animation-delay: 0.19s; }
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-thumb {
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .card-thumb::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 40%, var(--card) 100%);
+        }
+        .card-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+        .sport-card:hover .card-thumb img { transform: scale(1.08); }
+
+        .card-body {
+            padding: 16px 20px 20px;
+        }
+        .card-name {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            letter-spacing: 0.06em;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+        .card-tag {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            background: rgba(200,241,53,0.08);
+            padding: 3px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        .card-arrow {
+            position: absolute;
+            top: 16px; right: 16px;
+            width: 32px; height: 32px;
+            background: rgba(200,241,53,0.1);
+            border: 1px solid rgba(200,241,53,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateX(-6px);
+            transition: opacity 0.2s, transform 0.2s;
+            z-index: 2;
+        }
+        .card-arrow svg { width: 14px; stroke: var(--accent); fill: none; }
+        .sport-card:hover .card-arrow { opacity: 1; transform: translateX(0); }
+
+        /* Featured card (first of Top search) */
+        .cards-grid.featured .sport-card:first-child {
+            grid-column: span 1;
+        }
+
+        /* ── TICKER ── */
+        .ticker-wrap {
+            overflow: hidden;
+            background: var(--accent);
+            padding: 10px 0;
+            margin: 60px -40px 0;
+        }
+        .ticker {
+            display: flex;
+            gap: 0;
+            animation: ticker 20s linear infinite;
+            white-space: nowrap;
+        }
+        .ticker-item {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 0.12em;
+            color: #0a0a0a;
+            padding: 0 28px;
+            flex-shrink: 0;
+        }
+        .ticker-item::after { content: '•'; margin-left: 28px; }
+        @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            margin: 80px -40px 0;
+            padding: 40px 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .footer-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            letter-spacing: 0.08em;
+            color: var(--text);
+        }
+        .footer-copy { font-size: 0.8rem; color: var(--muted); }
+        .footer-links { display: flex; gap: 24px; }
+        .footer-links a {
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-decoration: none;
+            letter-spacing: 0.05em;
+            transition: color 0.2s;
+        }
+        .footer-links a:hover { color: var(--accent); }
+
+        /* LIGHT THEME */
+        body.light {
+            --bg: #f5f5f0;
+            --surface: #eeede8;
+            --card: #e8e7e2;
+            --border: #d8d7d2;
+            --text: #111111;
+            --muted: #888;
+        }
+
+        @media (max-width: 900px) {
+            .cards-grid { grid-template-columns: repeat(2, 1fr); }
+            nav { padding: 0 20px; }
+            main { padding: 0 20px 60px; }
+            .hero { padding: 40px 20px; }
+            footer { padding: 30px 20px; }
+            .ticker-wrap { margin: 40px -20px 0; }
+            .hero-stats { gap: 30px; }
+        }
+        @media (max-width: 560px) {
+            .cards-grid { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+        }
+
+        /* Scroll reveal */
+        .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+        .reveal.visible { opacity: 1; transform: none; }
+    </style>
 </head>
 <body>
-    <div class="sports-position">
-    <h1 >
-        Sp <img src="sports\grace_ball-removebg-preview - Copy.png" alt="Sports Logo" class="img-rotate"> rts
-    </h1>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ── NAV ── -->
+<nav>
+    <a href="sports.html" class="nav-logo">
+        <div class="ball"></div>
+        Sports<span style="color:var(--accent)">.</span>
+    </a>
+    <div class="nav-links">
+        <a href="sports.html" class="active">Home</a>
+        <a href="about_us.html">About</a>
+        <a href="contact_us.html">Contact</a>
+    </div>
+    <div class="nav-right">
+        <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="search" class="nav-search" placeholder="Search sports…" id="searchInput">
+        </div>
+        <button class="theme-toggle" id="themeBtn">☀ Light</button>
+    </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+        <div class="hero-badge"><span></span>Your Sports Universe</div>
+        <h1>SPORTS<br><span class="accent-word">INFO</span></h1>
+        <p class="hero-sub">Explore every sport — from local traditions to global leagues. Click any card to dive into Wikipedia.</p>
+        <div class="hero-cta">
+            <a href="#top-search" class="btn-primary">Explore Sports</a>
+            <a href="about_us.html" class="btn-ghost">About Us</a>
+        </div>
+        <div class="hero-stats">
+            <div class="stat"><div class="stat-num">21</div><div class="stat-label">Sports</div></div>
+            <div class="stat"><div class="stat-num">7</div><div class="stat-label">Categories</div></div>
+            <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Passion</div></div>
+        </div>
+    </div>
+</section>
+
+<!-- ── TICKER ── -->
+<div class="ticker-wrap">
+    <div class="ticker">
+        <span class="ticker-item">Cricket</span><span class="ticker-item">Football</span><span class="ticker-item">Basketball</span>
+        <span class="ticker-item">Tennis</span><span class="ticker-item">Badminton</span><span class="ticker-item">Rugby</span>
+        <span class="ticker-item">Golf</span><span class="ticker-item">IPL</span><span class="ticker-item">NBA</span>
+        <span class="ticker-item">La Liga</span><span class="ticker-item">Skydiving</span><span class="ticker-item">Sumo</span>
+        <span class="ticker-item">Gymnastics</span><span class="ticker-item">Swimming</span><span class="ticker-item">Athletics</span>
+        <!-- duplicate for seamless loop -->
+        <span class="ticker-item">Cricket</span><span class="ticker-item">Football</span><span class="ticker-item">Basketball</span>
+        <span class="ticker-item">Tennis</span><span class="ticker-item">Badminton</span><span class="ticker-item">Rugby</span>
+        <span class="ticker-item">Golf</span><span class="ticker-item">IPL</span><span class="ticker-item">NBA</span>
+        <span class="ticker-item">La Liga</span><span class="ticker-item">Skydiving</span><span class="ticker-item">Sumo</span>
+        <span class="ticker-item">Gymnastics</span><span class="ticker-item">Swimming</span><span class="ticker-item">Athletics</span>
+    </div>
 </div>
-    <hr>
-    <nav class="nav-bar">
-        <div class="nav-div"><a href="sports.html" class="a-text">HOME</a></div>
-        <form>
-            <input type="search" class="nav-search" placeholder="Search Sports">
-        </form>
-        
-        <div class="nav-div"><a href="about_us.html" class="a-text">About us</a></div>
-        <div class="nav-div"><a href="contact_us.html" class="a-text">Contact</a></div>
-        
-        
-        <select id="theme-select">
-            <option value="" selected disabled>Theme</option>
-            <option value="dark">Dark</option>
-            <option value="light">Light</option>
-        </select>
 
-            
-        
-        
+<!-- ── MAIN ── -->
+<main>
+
+    <!-- TOP SEARCH -->
+    <section class="section reveal" id="top-search">
+        <div class="section-header">
+            <h2 class="section-title">Top Search</h2>
+            <span class="section-count">3 Sports</span>
+        </div>
+        <div class="cards-grid">
+            <a href="https://en.wikipedia.org/wiki/Cricket" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#1a2a1a,#0d1a0d)"><img src="cricket.jpg" alt="Cricket" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🏏'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">Cricket</div><span class="card-tag">Bat & Ball</span></div>
+            </a>
+            <a href="https://en.wikipedia.org/wiki/Football" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#1a1a2a,#0d0d1a)"><img src="footbool.jpeg" alt="Football" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='⚽'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">Football</div><span class="card-tag">Global Sport</span></div>
+            </a>
+            <a href="https://en.wikipedia.org/wiki/Volleyball" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#2a1a1a,#1a0d0d)"><img src="volleyBall.jpeg" alt="Volleyball" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🏐'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">Volley Ball</div><span class="card-tag">Net Sport</span></div>
+            </a>
+        </div>
+    </section>
+
+    <!-- MOST PLAYED -->
+    <section class="section reveal">
+        <div class="section-header">
+            <h2 class="section-title">Most Played Worldwide</h2>
+            <span class="section-count">3 Sports</span>
+        </div>
+        <div class="cards-grid">
+            <a href="https://en.wikipedia.org/wiki/Badminton" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#1a2a20,#0d1a12)"><img src="batminton.jpeg" alt="Badminton" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🏸'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">Badminton</div><span class="card-tag">Racket Sport</span></div>
+            </a>
+            <a href="https://en.wikipedia.org/wiki/Basketball" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#2a1a10,#1a0d08)"><img src="basketboll.jpeg" alt="Basketball" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🏀'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">BasketBall</div><span class="card-tag">Court Sport</span></div>
+            </a>
+            <a href="https://en.wikipedia.org/wiki/Tennis" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#1a2510,#0d1a08)"><img src="tennis.jpg" alt="Tennis" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🎾'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">Tennis</div><span class="card-tag">Racket Sport</span></div>
+            </a>
+        </div>
+    </section>
+
+    <!-- SUGGESTED -->
+    <section class="section reveal">
+        <div class="section-header">
+            <h2 class="section-title">Suggested Sports</h2>
+            <span class="section-count">3 Sports</span>
+        </div>
+        <div class="cards-grid">
+            <a href="https://en.wikipedia.org/wiki/Rugby" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#1a1020,#100a18)"><img src="Rugby.jpeg" alt="Rugby" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🏉'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">Rugby</div><span class="card-tag">Contact Sport</span></div>
+            </a>
+            <a href="https://en.wikipedia.org/wiki/Kabaddi" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#201a10,#181208)"><img src="kabbadi.jpeg" alt="Kabaddi" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🤼'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">Kabaddi</div><span class="card-tag">Contact Sport</span></div>
+            </a>
+            <a href="https://en.wikipedia.org/wiki/Golf" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#102010,#081508)"><img src="golf.jfif" alt="Golf" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='⛳'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">Golf</div><span class="card-tag">Precision Sport</span></div>
+            </a>
+        </div>
+    </section>
+
+    <!-- LEAGUES -->
+    <section class="section reveal">
+        <div class="section-header">
+            <h2 class="section-title">Most Watched Leagues</h2>
+            <span class="section-count">3 Leagues</span>
+        </div>
+        <div class="cards-grid">
+            <a href="https://en.wikipedia.org/wiki/La_Liga" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#200a0a,#180808)"><img src="football-esports.jfif" alt="La Liga" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🏆'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">La Liga</div><span class="card-tag">Football League</span></div>
+            </a>
+            <a href="https://en.wikipedia.org/wiki/Indian_Premier_League" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#1a1a00,#121200)"><img src="ipl.jfif" alt="IPL" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🏏'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">IPL</div><span class="card-tag">Cricket League</span></div>
+            </a>
+            <a href="https://en.wikipedia.org/wiki/National_Basketball_Association" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#1a0a00,#120800)"><img src="nba.jfif" alt="NBA" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🏀'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">NBA</div><span class="card-tag">Basketball League</span></div>
+            </a>
+        </div>
+    </section>
+
+    <!-- OLYMPIC -->
+    <section class="section reveal">
+        <div class="section-header">
+            <h2 class="section-title">Olympic Fan Favorites</h2>
+            <span class="section-count">3 Sports</span>
+        </div>
+        <div class="cards-grid">
+            <a href="https://en.wikipedia.org/wiki/Athletics_(sport)" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#001a20,#001018)"><img src="Athletics (Track &amp; Field).jfif" alt="Athletics" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🏃'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">Athletics</div><span class="card-tag">Track & Field</span></div>
+            </a>
+            <a href="https://en.wikipedia.org/wiki/Swimming_(sport)" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#001020,#000818)"><img src="Swimming.jfif" alt="Swimming" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🏊'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">Swimming</div><span class="card-tag">Aquatic Sport</span></div>
+            </a>
+            <a href="https://en.wikipedia.org/wiki/Gymnastics" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#1a0020,#100018)"><img src="Gymnastics.jfif" alt="Gymnastics" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🤸'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">Gymnastics</div><span class="card-tag">Olympic Sport</span></div>
+            </a>
+        </div>
+    </section>
+
+    <!-- TRADITIONAL -->
+    <section class="section reveal">
+        <div class="section-header">
+            <h2 class="section-title">Traditional & Cultural</h2>
+            <span class="section-count">3 Sports</span>
+        </div>
+        <div class="cards-grid">
+            <a href="https://en.wikipedia.org/wiki/Sumo" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#201010,#180a0a)"><img src="Sumo Wrestling.jpeg" alt="Sumo" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🀄'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">Sumo Wrestling</div><span class="card-tag">Japan</span></div>
+            </a>
+            <a href="https://en.wikipedia.org/wiki/Capoeira" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#101820,#080f18)"><img src="downloaCapoeira (Brazil).jpeg" alt="Capoeira" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🥋'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">Capoeira</div><span class="card-tag">Brazil</span></div>
+            </a>
+            <a href="https://en.wikipedia.org/wiki/Gaelic_football" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#0a200a,#081508)"><img src="Gaelic Football (Ireland).jpeg" alt="Gaelic Football" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🏈'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">Gaelic Football</div><span class="card-tag">Ireland</span></div>
+            </a>
+        </div>
+    </section>
+
+    <!-- EXTREME -->
+    <section class="section reveal">
+        <div class="section-header">
+            <h2 class="section-title">Extreme & Adventure</h2>
+            <span class="section-count">3 Sports</span>
+        </div>
+        <div class="cards-grid">
+            <a href="https://en.wikipedia.org/wiki/Skydiving" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#000820,#000515)"><img src="Skydiving.jpeg" alt="Skydiving" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🪂'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">Skydiving</div><span class="card-tag">Extreme Sport</span></div>
+            </a>
+            <a href="https://en.wikipedia.org/wiki/Rafting" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#001520,#000f18)"><img src="Whitewater Rafting.jpeg" alt="Whitewater Rafting" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🚣'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">Whitewater Rafting</div><span class="card-tag">Adventure Sport</span></div>
+            </a>
+            <a href="https://en.wikipedia.org/wiki/Rock_climbing" target="_blank" class="sport-card">
+                <div class="card-thumb" style="background:linear-gradient(135deg,#181410,#100e0a)"><img src="Rockclimbing.jpeg" alt="Rock Climbing" onerror="this.style.display='none';this.parentNode.style.fontSize='5rem';this.parentNode.innerHTML='🧗'"></div>
+                <div class="card-arrow"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+                <div class="card-body"><div class="card-name">Rock Climbing</div><span class="card-tag">Adventure Sport</span></div>
+            </a>
+        </div>
+    </section>
+
+</main>
+
+<!-- ── FOOTER ── -->
+<footer>
+    <div class="footer-logo">Sports<span style="color:var(--accent)">.</span></div>
+    <span class="footer-copy">&copy; 2025 Sports Info. All rights reserved.</span>
+    <nav class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="contact_us.html">Contact Us</a>
     </nav>
-    <p class="text" >Top search</p>
-    <div class="nav-container2">
-        <div class="myDiv" >
-        <a href="https://en.wikipedia.org/wiki/Cricket"><img src="sports\cricket.jpg" alt="cricket" class="myImg"> </a>
-    
+</footer>
 
-    
-        <h2 class="text2">Cricket
-        
-        </h2></div>
-        <div class="myDiv">
-        <a href="https://en.wikipedia.org/wiki/Football"><img src="sports\footbool.jpeg" alt="football" class="myImg"></a>
-        <h2 class="text2">FootBall</h2></div>
-        <div class="myDiv">
-        <a href="https://en.wikipedia.org/wiki/Volleyball"><img src="sports\volleyBall.jpeg" alt="volleyball" class="myImg"></a>
-        <h2 class="text2">Volley Ball</h2></div>
-    </div></div>
-    
-    <p class="text" >Most Played Sports Worldwide</p>
-    <div class="nav-container2">
-        <div class="myDiv">
-        <a href="https://en.wikipedia.org/wiki/Badminton"><img src="sports\batminton.jpeg" alt="batminton" class="myImg"></a>
-        <h2 class="text2">Badminton</h2></div>
-        <div class="myDiv">
-            <a href="https://en.wikipedia.org/wiki/Basketball"><img src="sports\basketboll.jpeg" alt="basketboll" class="myImg"></a>
-        <h2 class="text2">BasketBalll</h2></div>
-        <div class="myDiv">
-        <a href="https://en.wikipedia.org/wiki/Tennis"><img src="sports/tennis.jpg" alt="tennis" class="myImg"></a>
-        <h2 class="text2">Tennis</h2></div>
-    </div></div>
-    <p class="text">Suggested sports</p>
-    <div class="nav-container2">
-        <div class="myDiv">
-        <a href="https://en.wikipedia.org/wiki/Rugby"><img src="sports\Rugby.jpeg" alt="Rugby" class="myImg"></a>
-        <h2 class="text2">Rugby</h2></div>
-        <div class="myDiv">
-        <a href="https://en.wikipedia.org/wiki/Kabaddi"><img src="sports\kabbadi.jpeg" alt="Kabbadi" class="myImg"></a>
-        <h2 class="text2">Kabbadi</h2></div>
-        <div class="myDiv">
-        <a href="https://en.wikipedia.org/wiki/Golf"><img src="sports\golf.jfif" alt="golf" class="myImg"></a>
-        <h2 class="text2">Golf</h2></div>
-    </div></div>
-    <p class="text">Most Watched Sporting Leagues</p>
-    <div class="nav-container2">
-        <div class="myDiv">
-            <a href=https://en.wikipedia.org/wiki/La_Liga> <img src="sports\football-esports.jfif" alt="FOOTBALL" class="myImg"></a>
-        <h2 class="text2">La Liga</h2></div>
-        <div class="myDiv">
-            <a href=https://en.wikipedia.org/wiki/Ipl><img src="sports\ipl.jfif" alt="IPL" class="myImg"></a> 
-        <h2 class="text2">IPL</h2></div>
-        <div class="myDiv">
-            <a href=https://en.wikipedia.org/wiki/Nba><img src="sports\nba.jfif" alt="nba" class="myImg"></a>
-        <h2 class="text2">NBA</h2></div>
-    </div></div>
-    <p class="text">Olympic Fan Favorites</p>
-    <div class="nav-container2">
-        <div class="myDiv">
-            <a href=https://en.wikipedia.org/wiki/Athletics><img src="sports\Athletics (Track & Field).jfif" alt="Athletics" class="myImg"></a>
-        <h2 class="text2">Athletics</h2></div>
-        <div class="myDiv">
-            <a href=https://en.wikipedia.org/wiki/Swimming><img src="sports\Swimming.jfif" alt="Swimming" class="myImg"></a>
-        <h2 class="text2">Swimming</h2></div>
-        <div class="myDiv">
-            <a href=https://en.wikipedia.org/wiki/Gymnastics><img src="sports\Gymnastics.jfif" alt="Gymnastics" class="myImg"></a>
-        <h2 class="text2">Gymnastics</h2></div>
-    </div></div>
-    <p class="text">Traditional & Cultural Sports</p>
-    <div class="nav-container2">
-        <div class="myDiv">
-            <a href=https://en.wikipedia.org/wiki/Sumo><img src="sports\Sumo Wrestling.jpeg" alt="sumo" class="myImg"></a>
-        <h2 class="text2">Sumo Wrestling (japan)</h2></div>
-        <div class="myDiv">
-            <a href=https://en.wikipedia.org/wiki/Capoeira><img src="sports\downloaCapoeira (Brazil).jpeg" alt="Capoeira (Brazil)" class="myImg"></a>
-        <h2 class="text2">Capoeira (Brazil)</h2></div>
-        <div class="myDiv">
-            <a href=https://en.wikipedia.org/wiki/Gaelic_football><img src="sports\Gaelic Football (Ireland).jpeg" alt="Gaelic Football (Ireland)" class="myImg"></a>
-        <h2 class="text2">Gaelic Football (Ireland)</h2></div>
-    </div></div>
-    <p class="text">Extreme & Adventure Sports</p>
-    <div class="nav-container2">
-        <div class="myDiv">
-            <a href=https://en.wikipedia.org/wiki/Skydiving><img src="sports\Skydiving.jpeg" alt="Skydiving" class="myImg"></a>
-        <h2 class="text2">Skydiving</h2></div>
-        <div class="myDiv">
-            <a href=https://en.wikipedia.org/wiki/rafting><img src="sports\Whitewater Rafting.jpeg" alt="Whitewater Rafting" class="myImg"></a>
-        <h2 class="text2">Whitewater Rafting</h2></div>
-        <div class="myDiv">
-            <a href=https://en.wikipedia.org/wiki/Rock_climbing><img src="sports\Rockclimbing.jpeg" alt="Rock Climbing" class="myImg"></a>
-        <h2 class="text2">Rock Climbing</h2></div>
-    </div></div>
-    <p> </p>
-    <p> </p>
-    <footer>
-        <p>&copy; 2025 Sports Info. All rights reserved.</p>
-        <nav class="footer-nav">
-            <a href="#">Privacy Policy</a>
-            <a href="#">Terms of Service</a>
-            <a href="#">Contact Us</a>
-        </nav>
-    </footer>
-    <script src="my_js.js"></script>
+<script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
+    (function animRing() {
+        rx += (mx - rx) * 0.15;
+        ry += (my - ry) * 0.15;
+        ring.style.left = rx+'px';
+        ring.style.top = ry+'px';
+        requestAnimationFrame(animRing);
+    })();
+    document.querySelectorAll('a, button, input, select').forEach(el => {
+        el.addEventListener('mouseenter', () => { cursor.style.width='20px'; cursor.style.height='20px'; ring.style.width='56px'; ring.style.height='56px'; });
+        el.addEventListener('mouseleave', () => { cursor.style.width='12px'; cursor.style.height='12px'; ring.style.width='36px'; ring.style.height='36px'; });
+    });
+
+    // Theme toggle
+    const themeBtn = document.getElementById('themeBtn');
+    let light = false;
+    themeBtn.addEventListener('click', () => {
+        light = !light;
+        document.body.classList.toggle('light', light);
+        themeBtn.textContent = light ? '🌙 Dark' : '☀ Light';
+    });
+
+    // Search dim
+    const searchInput = document.getElementById('searchInput');
+    const containers = document.querySelectorAll('.nav-container2, .cards-grid');
+    searchInput.addEventListener('focus', () => containers.forEach(c => c.style.opacity = '0.4'));
+    searchInput.addEventListener('blur', () => containers.forEach(c => c.style.opacity = '1'));
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+</script>
 </body>
 </html>
